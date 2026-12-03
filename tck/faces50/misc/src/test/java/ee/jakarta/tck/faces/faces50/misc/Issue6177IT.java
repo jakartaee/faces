@@ -32,48 +32,47 @@ import ee.jakarta.tck.faces.util.selenium.WebPage;
 /**
  * Each input of h:selectManyCheckbox and h:selectOneRadio is started with the f:selectItem or f:selectItems of its item, as the "Rendering the option elements"
  * section of the Listbox renderer requires, which the Checkbox and Radio renderers refer to. So the pass-through attributes of the item component go on its
- * input, with the <code>var</code> of f:selectItems exposing the current member. The Faces TCK requires the pass-through attributes of the select component on
- * each input as well, so each input carries both, those of the item component taking precedence for the same name. The pass-through attributes of a component
- * which produces a group go on the nested table or list of the group, and not on its inputs.
+ * input, with the <code>var</code> of f:selectItems exposing the current member. The pass-through attributes of the select component go on its outer table or
+ * list only. In group mode an h:selectOneRadio has no table, so its input carries the pass-through attributes of both, those of the item component taking
+ * precedence for the same name. The pass-through attributes of a component which produces a group go on the nested table or list of the group, and not on its
+ * inputs.
  *
  * @see <a href="https://github.com/eclipse-ee4j/mojarra/issues/6177">issue 6177</a>
  */
 class Issue6177IT extends BaseITNG {
 
-    private static final List<String> SELECT = List.of("s", "s", "s");
-
     private static final List<String> ITEM = List.of("i1", "on", "off");
 
-    private static final List<String> BOTH = List.of("item", "select", "select");
+    private static final List<String> FIRST_ITEM = Arrays.asList("item", null, null);
 
     private static final List<String> NONE = Arrays.asList(null, null, null);
 
     private WebPage page;
 
     /**
-     * The input of each item carries the pass-through attributes of the select component and of its item component. The outer table or list carries those of
-     * the select component only, and the rows, cells, list items and labels carry none.
+     * The input of each item carries the pass-through attributes of its item component only. The outer table or list carries those of the select component
+     * only, and the rows, cells, list items and labels carry none.
      */
     @Test
-    void testInputsCarryPassThroughAttributesOfSelectAndItem() {
+    void testInputsCarryPassThroughAttributesOfItem() {
         page = getPage("issue6177-items.xhtml");
 
         for (String id : List.of("checks", "checksList", "checksPage", "radios", "radiosList", "radiosPage")) {
             WebElement select = page.findElement(By.id("form:" + id));
             assertEquals("s", select.getAttribute("data-select"), id);
             assertEquals("select", select.getAttribute("data-both"), id);
-            assertEquals(SELECT, valuesOf(id, "input", "data-select"), id);
+            assertEquals(NONE, valuesOf(id, "input", "data-select"), id);
             assertEquals(ITEM, valuesOf(id, "input", "data-item"), id);
-            assertEquals(BOTH, valuesOf(id, "input", "data-both"), id);
-            assertEquals(List.of("input", "input", "input"), tagsWith(id, "data-select"), id);
+            assertEquals(FIRST_ITEM, valuesOf(id, "input", "data-both"), id);
+            assertEquals(List.of(), tagsWith(id, "data-select"), id);
             assertEquals(List.of("input", "input", "input"), tagsWith(id, "data-item"), id);
         }
     }
 
     /**
      * The pass-through attributes of f:selectItemGroups go on the nested table of each group, with its <code>var</code> exposing the member which produced the
-     * group, and not on the inputs. Each input carries those of the nested f:selectItems which produced its item, next to those of the select component. Those
-     * of an f:selectItems whose member is a group go on the nested list of the group only, and its inputs carry those of the select component only.
+     * group, and not on the inputs. Each input carries those of the nested f:selectItems which produced its item, and not those of the select component. Those
+     * of an f:selectItems whose member is a group go on the nested list of the group only, and its inputs carry none.
      */
     @Test
     void testGroupsCarryPassThroughAttributesOfTheirComponent() {
@@ -82,14 +81,14 @@ class Issue6177IT extends BaseITNG {
         for (String id : List.of("checksGroups", "radiosGroups")) {
             assertEquals(List.of("x", "y"), valuesOf(id, "table", "data-group"), id);
             assertEquals(NONE, valuesOf(id, "input", "data-group"), id);
-            assertEquals(SELECT, valuesOf(id, "input", "data-select"), id);
+            assertEquals(NONE, valuesOf(id, "input", "data-select"), id);
             assertEquals(List.of("input", "input", "input"), tagsWith(id, "data-inner"), id);
         }
 
         assertEquals(List.of("input", "ul"), tagsWith("checksSelectItems", "data-group"));
         assertEquals(List.of("one", "group"), valuesOf("checksSelectItems", "[data-group]", "data-group"));
-        assertEquals(SELECT, valuesOf("checksSelectItems", "input", "data-select"));
-        assertEquals(BOTH, valuesOf("checksSelectItems", "input", "data-both"));
+        assertEquals(NONE, valuesOf("checksSelectItems", "input", "data-select"));
+        assertEquals(FIRST_ITEM, valuesOf("checksSelectItems", "input", "data-both"));
     }
 
     /**
@@ -110,8 +109,8 @@ class Issue6177IT extends BaseITNG {
 
     /**
      * The options and inputs of a Map value are started with the f:selectItems, so that they carry its pass-through attributes, with its <code>var</code>
-     * exposing the Map.Entry of the current item. The options do not carry those of the select component, whose outer-most element is the select. The inputs
-     * carry both.
+     * exposing the Map.Entry of the current item. The options and inputs do not carry those of the select component, whose outer-most element is the select or
+     * the table.
      */
     @Test
     void testMapValueItemsCarryPassThroughAttributesOfSelectItems() {
@@ -121,7 +120,7 @@ class Issue6177IT extends BaseITNG {
         assertEquals(Arrays.asList(null, null), valuesOf("menuMap", "option", "data-select"));
         assertEquals("s", page.findElement(By.id("form:menuMap")).getAttribute("data-select"));
         assertEquals(List.of("m1", "m2"), valuesOf("checksMap", "input", "data-key"));
-        assertEquals(List.of("s", "s"), valuesOf("checksMap", "input", "data-select"));
+        assertEquals(Arrays.asList(null, null), valuesOf("checksMap", "input", "data-select"));
     }
 
     /**

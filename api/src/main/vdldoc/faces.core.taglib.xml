@@ -1552,6 +1552,8 @@ just as well point to a <code>Collection</code>, array, or
             <description><![CDATA[
                 Expose the currently iterated member element from the <code>value</code> attribute under this request scoped key,
                 so that it may be referred to in EL for the value of other attributes of any nested component.
+                <span class="changed_added_5_0">It is exposed under this key again while the pass through attributes of this component are rendered on
+                the element of its group, and while those of any nested component are rendered on the elements of its items.</span>
             ]]></description>
             <name>var</name>
         </attribute>

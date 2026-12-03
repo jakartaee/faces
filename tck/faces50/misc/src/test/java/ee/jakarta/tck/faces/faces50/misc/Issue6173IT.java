@@ -17,6 +17,7 @@ package ee.jakarta.tck.faces.faces50.misc;
 
 import static java.util.stream.Collectors.toList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.List;
 
@@ -31,7 +32,7 @@ import ee.jakarta.tck.faces.util.selenium.WebPage;
 /**
  * The pass-through attributes of a component must be rendered on the outer-most markup element for the component, as the overview of the Standard HTML
  * RenderKit requires in "Rendering Pass Through Attributes". The inner elements which a renderer starts for its component, and the wrappers which it starts
- * around a facet, must not repeat them.
+ * around a facet, must not repeat them. A pass-through on-event attribute therefore runs its handler once per event.
  *
  * @see <a href="https://github.com/eclipse-ee4j/mojarra/issues/6173">issue 6173</a>
  */
@@ -44,10 +45,6 @@ class Issue6173IT extends BaseITNG {
     private static final List<String> UL = List.of("ul");
 
     private static final List<String> INPUT = List.of("input");
-
-    private static final List<String> TABLE_AND_INPUTS = List.of("table", "input", "input", "input");
-
-    private static final List<String> UL_AND_INPUTS = List.of("ul", "input", "input", "input");
 
     private WebPage page;
 
@@ -81,20 +78,38 @@ class Issue6173IT extends BaseITNG {
     }
 
     /**
-     * The pass-through attributes of h:selectManyCheckbox and h:selectOneRadio go on their outer table or list and on the input of every item, as the Faces TCK
-     * requires, but not on the rows, cells, list items and labels around them, nor on the nested table or list of a group of items. In group mode an
-     * h:selectOneRadio has no table, and its pass-through attributes go on its input only.
+     * The pass-through attributes of h:selectManyCheckbox and h:selectOneRadio go on their outer table or list only, not on the input of each item, nor on the
+     * rows, cells, list items and labels around them, nor on the nested table or list of a group of items. In group mode an h:selectOneRadio has no table, and
+     * its pass-through attributes go on its input only.
      */
     @Test
     void testSelectListsRenderPassThroughAttributesOnOuterMostElementOnly() {
-        assertEquals(TABLE_AND_INPUTS, elementsWith("data-checks"));
-        assertEquals(TABLE_AND_INPUTS, elementsWith("data-checks-single"));
-        assertEquals(UL_AND_INPUTS, elementsWith("data-checks-list"));
-        assertEquals(TABLE_AND_INPUTS, elementsWith("data-checks-page"));
-        assertEquals(TABLE_AND_INPUTS, elementsWith("data-radios"));
-        assertEquals(UL_AND_INPUTS, elementsWith("data-radios-list"));
+        assertEquals(TABLE, elementsWith("data-checks"));
+        assertEquals(TABLE, elementsWith("data-checks-single"));
+        assertEquals(UL, elementsWith("data-checks-list"));
+        assertEquals(TABLE, elementsWith("data-checks-page"));
+        assertEquals(TABLE, elementsWith("data-radios"));
+        assertEquals(UL, elementsWith("data-radios-list"));
         assertEquals(INPUT, elementsWith("data-radio-one"));
         assertEquals(INPUT, elementsWith("data-radio-two"));
+    }
+
+    /**
+     * A pass-through on-event attribute of h:selectOneRadio and h:selectManyCheckbox belongs to their outer table or list, and a click on any of their inputs
+     * bubbles up to it. The renderer-specific on-event attribute belongs to each input. So either handler runs exactly once per click on any input.
+     */
+    @Test
+    void testSelectListsRunEventHandlerOncePerClick() {
+        for (String id : List.of("radiosClick", "checksClick", "radiosOnclick", "checksOnclick")) {
+            List<WebElement> inputs = page.findElements(By.cssSelector("#form\\:" + id + " input"));
+            WebElement clicks = page.findElement(By.id(id + "s"));
+            assertFalse(inputs.isEmpty(), id);
+
+            for (int i = 0; i < inputs.size(); i++) {
+                inputs.get(i).click();
+                assertEquals("x".repeat(i + 1), clicks.getText(), id + " after click on input " + i);
+            }
+        }
     }
 
     /**

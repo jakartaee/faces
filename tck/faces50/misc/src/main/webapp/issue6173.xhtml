@@ -84,6 +84,26 @@
                 <f:selectItem itemValue="2" itemLabel="two" />
             </h:selectOneRadio>
 
+            <h:selectOneRadio id="radiosClick" value="#{issue6173Bean.radio}" p:onclick="document.getElementById('radiosClicks').textContent += 'x'">
+                <f:selectItems value="#{issue6173Bean.items}" />
+            </h:selectOneRadio>
+            <output id="radiosClicks"></output>
+
+            <h:selectManyCheckbox id="checksClick" value="#{issue6173Bean.checks}" layout="list" p:onclick="document.getElementById('checksClicks').textContent += 'x'">
+                <f:selectItems value="#{issue6173Bean.items}" />
+            </h:selectManyCheckbox>
+            <output id="checksClicks"></output>
+
+            <h:selectOneRadio id="radiosOnclick" value="#{issue6173Bean.radio}" onclick="document.getElementById('radiosOnclicks').textContent += 'x'">
+                <f:selectItems value="#{issue6173Bean.items}" />
+            </h:selectOneRadio>
+            <output id="radiosOnclicks"></output>
+
+            <h:selectManyCheckbox id="checksOnclick" value="#{issue6173Bean.checks}" layout="list" onclick="document.getElementById('checksOnclicks').textContent += 'x'">
+                <f:selectItems value="#{issue6173Bean.items}" />
+            </h:selectManyCheckbox>
+            <output id="checksOnclicks"></output>
+
             <h:messages id="messages" p:data-messages="messages" />
 
             <h:messages id="messagesTable" layout="table" tooltip="true" showDetail="true" p:data-messages-table="messagesTable" />

@@ -160,18 +160,15 @@ class ManycheckboxIT extends BaseITNG {
         validateSelectMany01(page);
     }
 
+    /**
+     * The renderer specific attributes of h:selectManyCheckbox go on the input of each item. Its pass through attributes go on its outer table only, which is
+     * its outer-most markup element.
+     */
     @Test
     void manycheckboxRenderPassthroughTest() {
-        Map<String, String> control = commonPassthroughAttributes();
-        verifyPassthroughAttributes(getPage("manycheckbox/passthroughtest.xhtml"), control);
-
-        Map<String, String> faceletControl = new LinkedHashMap<>(control);
-        faceletControl.put("foo", "bar");
-        faceletControl.put("singleatt", "singleAtt");
-        faceletControl.put("manyattone", "manyOne");
-        faceletControl.put("manyatttwo", "manyTwo");
-        faceletControl.put("manyattthree", "manyThree");
-        verifyPassthroughAttributes(getPage("manycheckbox/passthroughtest_facelet.xhtml"), faceletControl);
+        Map<String, String> rendererSpecific = rendererSpecificAttributes();
+        verifyPassthroughAttributes(getPage("manycheckbox/passthroughtest.xhtml"), rendererSpecific, Map.of());
+        verifyPassthroughAttributes(getPage("manycheckbox/passthroughtest_facelet.xhtml"), rendererSpecific, passThroughAttributes());
     }
 
     // Inlined SelectManyValidator logic: verify initial selections per id, post-back "Bilbo" on every group,
@@ -261,7 +258,7 @@ class ManycheckboxIT extends BaseITNG {
         return page.findElement(By.xpath("//label[@for='" + checkboxId + "']"));
     }
 
-    private static Map<String, String> commonPassthroughAttributes() {
+    private static Map<String, String> rendererSpecificAttributes() {
         Map<String, String> control = new LinkedHashMap<>();
         control.put("accesskey", "P");
         control.put("dir", "LTR");
@@ -285,11 +282,25 @@ class ManycheckboxIT extends BaseITNG {
         return control;
     }
 
-    private static void verifyPassthroughAttributes(WebPage page, Map<String, String> expected) {
+    private static Map<String, String> passThroughAttributes() {
+        Map<String, String> control = new LinkedHashMap<>();
+        control.put("foo", "bar");
+        control.put("singleatt", "singleAtt");
+        control.put("manyattone", "manyOne");
+        control.put("manyatttwo", "manyTwo");
+        control.put("manyattthree", "manyThree");
+        return control;
+    }
+
+    private static void verifyPassthroughAttributes(WebPage page, Map<String, String> rendererSpecific, Map<String, String> passThrough) {
         WebElement checkbox = findByIdSuffix(page, "checkbox1:0");
-        expected.forEach((name, value) -> assertTrue(page.hasAttributeValue(checkbox, name, value), "attribute " + name));
+        rendererSpecific.forEach((name, value) -> assertTrue(page.hasAttributeValue(checkbox, name, value), "attribute " + name));
         // Spec (standard-html-renderkit: SelectMany/Checkbox): style/styleClass render on the outer <table>.
         WebElement table = findByIdSuffix(page, "checkbox1");
+        passThrough.forEach((name, value) -> {
+            assertEquals(value, table.getDomAttribute(name), "table attribute " + name);
+            assertNull(checkbox.getDomAttribute(name), "input attribute " + name);
+        });
         assertEquals("Color: red;", table.getDomAttribute("style"), "table style");
     }
 

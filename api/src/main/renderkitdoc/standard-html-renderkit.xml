@@ -1628,6 +1628,13 @@
 
       </ul>
 
+     <p class="changed_added_5_0">A <code>UIColumn</code> renders no
+     element of its own.  Pass the <code>UIColumn</code> to
+     <code>ResponseWriter.startElement()</code> for each "th" and "td"
+     element rendered for it, in the header, in the footer and in every
+     row of data, so that its <em>pass through attributes</em> are rendered on
+     each of these cells.</p>
+
      <p>When done rendering all the rows, set the "rowIndex" property of
      the <code>UIData</code> to -1, and close out the "table"
      element.</p>
@@ -9112,11 +9119,23 @@ this application, and passing the result through the
       See the <a href="jakarta.faces.SelectManyjakarta.faces.Listbox.html">"Rendering the option
       elements" </a> specification for <code>ListboxRenderer</code> for
       more detail on how to render the "option" elements in this
-      renderer.  <span class="changed_modified_2_0_rev_a">Note that this
-      renderer does not support <code>SelectItemGroup</code> elements,
-      so the text that describes the rendering of
-      <code>SelectItemGroup</code> does not apply to this
-      renderer.</span></p>
+      renderer.  <span class="changed_modified_5_0">This renderer renders
+      an "input" element where that specification renders an "option"
+      element, and the nested root element of a
+      <code>SelectItemGroup</code> where that specification renders an
+      "optgroup" element.</span></p>
+
+      <p class="changed_added_5_0">Pass the component to
+      <code>ResponseWriter.startElement()</code> for its root element
+      only, so that its <em>pass through attributes</em> are rendered
+      there and not on the elements inside it.  Pass <code>null</code>
+      for the rows, the cells, the list items and the "label" elements.
+      Pass the <code>UISelectItem</code>, <code>UISelectItems</code> or
+      <code>null</code> for each "input" element as that specification
+      requires for the "option" element.  Pass the component which
+      produced the group, <code>UISelectItemGroups</code> included, for
+      each nested root element as that specification requires for the
+      "optgroup" element.</p>
 
       </ul>]]></description>
             <component-family>jakarta.faces.SelectMany</component-family>
@@ -9712,7 +9731,27 @@ this application, and passing the result through the
       element or the "optgroup" element, the implementation must pass
       the <code>UISelectItem</code> or <code>UISelectItems</code>
       corresponding to the <code>SelectItem</code> bean to the call to
-      <code>ResponseWriter.startElement()</code></span>.  Follow the
+      <code>ResponseWriter.startElement()</code></span>.  <span
+      class="changed_added_5_0">Pass the component which produced the
+      <code>SelectItemGroup</code> for its "optgroup" element, also when
+      it is a <code>UISelectItemGroups</code>.  The "optgroup" element is
+      the outer-most element of the group, so its <em>pass through
+      attributes</em> are not repeated on the "option" elements in it.
+      For an "option" element in the group, the following applies
+      instead.  When a <code>UISelectItem</code> or <code>UISelectItems</code>
+      produced the <code>SelectItemGroup</code>, pass <code>null</code>
+      for each "option" element in it.  When a
+      <code>UISelectItemGroups</code> produced it, pass the nested
+      <code>UISelectItem</code> or <code>UISelectItems</code> which
+      produced the <code>SelectItem</code> of each "option" element in
+      it.  While the <em>pass through attributes</em> of a
+      <code>UISelectItems</code> or <code>UISelectItemGroups</code> are
+      evaluated, its <code>var</code> refers to the member of its
+      <code>value</code> which produced the current element.  While those
+      of an "option" element in a group of a
+      <code>UISelectItemGroups</code> are evaluated, the <code>var</code>
+      of the <code>UISelectItemGroups</code> keeps referring to the member
+      which produced the group.</span>  Follow the
       conversion rules in the spec to obtain a renderable
       <code>String</code> from the "value" property of the current
       element, render that as the value of the "value" atribute.  Now it
@@ -11617,6 +11656,17 @@ this application, and passing the result through the
                 </ul>
             </li>
             <li>See the "<a href="jakarta.faces.SelectManyjakarta.faces.Listbox.html">Rendering the option elements</a>" specification for <code>ListboxRenderer</code> for more detail on how to render the "option" elements in this renderer.</li>
+            <li class="changed_added_5_0">This renderer renders an "input" element where that specification renders an "option" element, and the nested root element of a <code>SelectItemGroup</code> where that specification renders an "optgroup" element.
+                <ul>
+                    <li>Pass the component to <code>ResponseWriter.startElement()</code> for its root element only, so that its <em>pass through attributes</em> are rendered there and not on the elements inside it.</li>
+                    <li>Pass <code>null</code> for the rows, the cells, the list items and the "label" elements.</li>
+                    <li>Pass the <code>UISelectItem</code>, <code>UISelectItems</code> or <code>null</code> for each "input" element as that specification requires for the "option" element.</li>
+                    <li>Pass the component which produced the group, <code>UISelectItemGroups</code> included, for each nested root element as that specification requires for the "optgroup" element.</li>
+                    <li>If the "group" attribute is specified, no root element is rendered, so the "input" element is the outer-most element of the component as well.
+                        Render on it the <em>pass through attributes</em> of the component and those of the <code>UISelectItem</code> or <code>UISelectItems</code> which produced its <code>SelectItem</code>.
+                        Those of the <code>UISelectItem</code> or <code>UISelectItems</code> take precedence for the same name.</li>
+                </ul>
+            </li>
         </ul>
 
             ]]></description>
