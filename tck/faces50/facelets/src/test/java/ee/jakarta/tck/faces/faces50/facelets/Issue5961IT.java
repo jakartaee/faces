@@ -80,6 +80,15 @@ class Issue5961IT extends BaseITNG {
     @FindBy(id = "form:numbers")
     private WebElement numbers;
 
+    @FindBy(id = "form:fail")
+    private WebElement fail;
+
+    @FindBy(id = "form:recover")
+    private WebElement recover;
+
+    @FindBy(id = "form:createdIn")
+    private WebElement createdIn;
+
     @FindBy(id = "form:row0")
     private WebElement firstRow;
 
@@ -340,6 +349,21 @@ class Issue5961IT extends BaseITNG {
         input.sendKeys("test");
         page.guardHttp(submit::click);
         assertEquals("test", value.getText());
+    }
+
+    /**
+     * The restore of a postback reproduces the view the response rendered also when a <code>c:catch</code> cut its body short while the response was rendered,
+     * after the build which restored that postback had applied the whole body: the restore cuts the body short at the same point, so the input after that
+     * point, which the response did not hold, is first created again by the build which precedes rendering.
+     */
+    @Test
+    void testCaught() {
+        var page = getPage("issue5961-caught.xhtml");
+        page.guardHttp(fail::click);
+        assertFalse(page.getSource().contains("form:input"), "the c:catch cuts the input off");
+        page.guardHttp(recover::click);
+        assertTrue(page.getSource().contains("form:input"));
+        assertEquals("RENDER_RESPONSE", createdIn.getText(), "the restore does not create the input");
     }
 
 }
