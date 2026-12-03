@@ -133,21 +133,18 @@ class OneradioIT extends BaseITNG {
         assertTrue(findByIdSuffix(page, "radio1:1").isSelected(), "radio1:1 after second submit");
     }
 
+    /**
+     * The renderer specific attributes of h:selectOneRadio go on the input of each item. Its pass through attributes go on its outer table only, which is its
+     * outer-most markup element.
+     */
     @Test
     void oneradioRenderPassthroughTest() {
-        Map<String, String> control = commonPassthroughAttributes();
-        verifyPassthroughAttributes(getPage("oneradio/passthroughtest.xhtml"), control);
-
-        Map<String, String> faceletControl = new LinkedHashMap<>(control);
-        faceletControl.put("foo", "bar");
-        faceletControl.put("singleatt", "singleAtt");
-        faceletControl.put("manyattone", "manyOne");
-        faceletControl.put("manyatttwo", "manyTwo");
-        faceletControl.put("manyattthree", "manyThree");
-        verifyPassthroughAttributes(getPage("oneradio/passthroughtest_facelet.xhtml"), faceletControl);
+        Map<String, String> rendererSpecific = rendererSpecificAttributes();
+        verifyPassthroughAttributes(getPage("oneradio/passthroughtest.xhtml"), rendererSpecific, Map.of());
+        verifyPassthroughAttributes(getPage("oneradio/passthroughtest_facelet.xhtml"), rendererSpecific, passThroughAttributes());
     }
 
-    private static Map<String, String> commonPassthroughAttributes() {
+    private static Map<String, String> rendererSpecificAttributes() {
         Map<String, String> control = new LinkedHashMap<>();
         control.put("accesskey", "P");
         control.put("dir", "LTR");
@@ -171,9 +168,24 @@ class OneradioIT extends BaseITNG {
         return control;
     }
 
-    private static void verifyPassthroughAttributes(WebPage page, Map<String, String> expected) {
+    private static Map<String, String> passThroughAttributes() {
+        Map<String, String> control = new LinkedHashMap<>();
+        control.put("foo", "bar");
+        control.put("singleatt", "singleAtt");
+        control.put("manyattone", "manyOne");
+        control.put("manyatttwo", "manyTwo");
+        control.put("manyattthree", "manyThree");
+        return control;
+    }
+
+    private static void verifyPassthroughAttributes(WebPage page, Map<String, String> rendererSpecific, Map<String, String> passThrough) {
         WebElement radio = findByIdSuffix(page, "radio1:0");
-        expected.forEach((name, value) -> assertTrue(page.hasAttributeValue(radio, name, value), "attribute " + name));
+        rendererSpecific.forEach((name, value) -> assertTrue(page.hasAttributeValue(radio, name, value), "attribute " + name));
+        WebElement table = findByIdSuffix(page, "radio1");
+        passThrough.forEach((name, value) -> {
+            assertEquals(value, table.getDomAttribute(name), "table attribute " + name);
+            assertNull(radio.getDomAttribute(name), "input attribute " + name);
+        });
     }
 
     private static WebElement findLabelFor(WebPage page, String forId) {

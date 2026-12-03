@@ -49,7 +49,7 @@ class Issue6186IT extends BaseITNG {
 
     /**
      * Each option and input of f:selectItemGroups carries the pass-through attributes of its nested component, with both <code>var</code> bound. The optgroup
-     * and the nested table carry those of f:selectItemGroups only. Each input carries those of the select component as well, as the Faces TCK requires.
+     * and the nested table carry those of f:selectItemGroups only. The inputs carry none of those of the select component.
      */
     @Test
     void testItemsOfSelectItemGroupsCarryPassThroughAttributesOfTheirNestedComponent() {
@@ -63,7 +63,7 @@ class Issue6186IT extends BaseITNG {
         for (String id : List.of("checks", "radios")) {
             assertEquals(SKUS, valuesOf(id, "input", "data-sku"), id);
             assertEquals(CATEGORIES, valuesOf(id, "input", "data-category"), id);
-            assertEquals(List.of("s", "s", "s", "s", "s"), valuesOf(id, "input", "data-select"), id);
+            assertEquals(Arrays.asList(null, null, null, null, null), valuesOf(id, "input", "data-select"), id);
             assertEquals(GROUPS, valuesOf(id, "table", "data-group"), id);
             assertEquals(List.of("input", "input", "input", "input", "input"), tagsWith(id, "data-sku"), id);
         }
@@ -85,9 +85,8 @@ class Issue6186IT extends BaseITNG {
     }
 
     /**
-     * The options and inputs inside a group of f:selectItems carry none of its pass-through attributes, and the inputs carry those of the select component
-     * only. The items after the group carry those of f:selectItems again, next to those of the select component, which they take precedence over for the same
-     * name.
+     * The options and inputs inside a group of f:selectItems carry none of its pass-through attributes, nor those of the select component. The items around the
+     * group carry those of f:selectItems.
      */
     @Test
     void testItemsAroundGroupOfSelectItemsCarryPassThroughAttributesOfSelectItems() {
@@ -95,7 +94,7 @@ class Issue6186IT extends BaseITNG {
 
         assertEquals(Arrays.asList("one", "group", null, null, "four"), valuesOf(inside("menu", "optgroup") + ", " + inside("menu", "option"), "data-item"));
         assertEquals(Arrays.asList("one", null, null, "four"), valuesOf("checks", "input", "data-item"));
-        assertEquals(List.of("item", "select", "select", "item"), valuesOf("checks", "input", "data-both"));
+        assertEquals(Arrays.asList("item", null, null, "item"), valuesOf("checks", "input", "data-both"));
         assertEquals(List.of("input", "ul", "input"), tagsWith("checks", "data-item"));
     }
 
