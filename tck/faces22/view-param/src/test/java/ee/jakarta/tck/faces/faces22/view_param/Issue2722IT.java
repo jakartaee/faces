@@ -35,8 +35,6 @@ import ee.jakarta.tck.faces.util.selenium.WebPage;
  */
 class Issue2722IT extends BaseITNG {
 
-    private static final String QUERY_STRING = "input1=1&input2=2";
-
     /**
      * Navigates from the start page via an h:link whose outcome supplies the request parameters input1=1 and input2=2, which the target view picks up via
      * f:viewParam. The target view then exposes an h:button with includeViewParams="true", whose generated outcome URL must carry those same view parameters
@@ -55,20 +53,22 @@ class Issue2722IT extends BaseITNG {
 
         assertEquals("1", page.findElement(By.id("text1")).getText(), "input1 view param picked up on second page");
         assertEquals("2", page.findElement(By.id("text2")).getText(), "input2 view param picked up on second page");
-        assertTrue(
-            page.getSource().contains(QUERY_STRING),
-            "Second page's includeViewParams button carries the view params in its query string"
-        );
+        assertViewParamsInSource(page, "Second page's includeViewParams button carries the view params in its query string");
 
         WebElement firstButton = page.findElement(By.id("firstButton"));
         page.guardHttp(firstButton::click);
 
         assertEquals("1", page.findElement(By.id("text1")).getText(), "input1 view param carried over to third page");
         assertEquals("2", page.findElement(By.id("text2")).getText(), "input2 view param carried over to third page");
-        assertTrue(
-            page.getSource().contains(QUERY_STRING),
-            "Third page's includeViewParams button carries the view params in its query string"
-        );
+        assertViewParamsInSource(page, "Third page's includeViewParams button carries the view params in its query string");
+    }
+
+    /**
+     * The view params are written into a script, where an implementation may escape the separator between them, so each one is looked up on its own.
+     */
+    private static void assertViewParamsInSource(WebPage page, String message) {
+        String source = page.getSource();
+        assertTrue(source.contains("input1=1") && source.contains("input2=2"), message);
     }
 
 }
