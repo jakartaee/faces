@@ -121,8 +121,7 @@ public class UIInput extends UIOutput implements EditableValueHolder {
 
     /**
      * <p>
-     * The message identifier of the {@link jakarta.faces.application.FacesMessage} to be created if a model update error occurs, and the thrown exception has
-     * no message.
+     * The message identifier of the {@link jakarta.faces.application.FacesMessage} to be created if a model update error occurs.
      * </p>
      */
     public static final String UPDATE_MESSAGE_ID = "jakarta.faces.component.UIInput.UPDATE";
@@ -755,41 +754,17 @@ public class UIInput extends UIOutput implements EditableValueHolder {
         }
         ValueExpression ve = getValueExpression("value");
         if (ve != null) {
-            Throwable caught = null;
-            FacesMessage message = null;
             try {
                 ve.setValue(context.getELContext(), getLocalValue());
                 resetValue();
             }
-            catch (ELException e) {
-                caught = e;
-                String messageStr = e.getMessage();
-                Throwable result = e.getCause();
-                while (null != result && result.getClass().isAssignableFrom(ELException.class)) {
-                    messageStr = result.getMessage();
-                    result = result.getCause();
-                }
-                if (null == messageStr) {
-                    message = MessageFactory.getMessage(context, UPDATE_MESSAGE_ID, MessageFactory.getLabel(context, this));
-                }
-                else {
-                    message = new FacesMessage(Severity.ERROR, messageStr, messageStr);
-                }
-                setValid(false);
-            }
             catch (Exception e) {
-                caught = e;
-                message = MessageFactory.getMessage(context, UPDATE_MESSAGE_ID, MessageFactory.getLabel(context, this));
                 setValid(false);
-            }
-            if (caught != null) {
-                assert message != null;
-                UpdateModelException toQueue = new UpdateModelException(message, caught);
+                FacesMessage message = MessageFactory.getMessage(context, UPDATE_MESSAGE_ID, MessageFactory.getLabel(context, this));
+                UpdateModelException toQueue = new UpdateModelException(message, e);
                 ExceptionQueuedEventContext eventContext = new ExceptionQueuedEventContext(context, toQueue, this, PhaseId.UPDATE_MODEL_VALUES);
                 context.getApplication().publishEvent(context, ExceptionQueuedEvent.class, eventContext);
-
             }
-
         }
     }
 
@@ -1414,7 +1389,7 @@ public class UIInput extends UIOutput implements EditableValueHolder {
         else {
             message = ce.getFacesMessage();
             if (message == null) {
-                message = MessageFactory.getMessage(context, CONVERSION_MESSAGE_ID);
+                message = MessageFactory.getMessage(context, CONVERSION_MESSAGE_ID, MessageFactory.getLabel(context, this));
                 if (message.getDetail() == null) {
                     message.setDetail(ce.getMessage());
                 }
