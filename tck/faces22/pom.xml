@@ -60,6 +60,7 @@
         <module>iteration</module>
         <module>view-param</module>
         <module>facelets</module>
+        <module>ui-debug</module>
         <module>file-upload</module>
         <module>render-kit</module>
         <module>resource-dependency</module>

@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  */
 
-package ee.jakarta.tck.faces.faces22.facelets;
+package ee.jakarta.tck.faces.faces22.ui_debug;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -29,7 +29,7 @@ class Issue2055IT extends BaseITNG {
 
     /**
      * The VDL documentation of ui:debug states that the debug component is not rendered in the page when the rendered attribute evaluates to false, and
-     * rendered otherwise.
+     * rendered otherwise, and that ui:debug only works when the ProjectStage is set to Development, which this application declares.
      *
      * @see https://github.com/eclipse-ee4j/mojarra/issues/2055
      */
