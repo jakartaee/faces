@@ -223,7 +223,8 @@ public class NavigationCase {
 
         return new URL(
             extContext.getRequestScheme(), extContext.getRequestServerName(), extContext.getRequestServerPort(),
-            context.getApplication().getViewHandler().getBookmarkableURL(context, getToViewId(context), getParameters(), null, isIncludeViewParams())
+            context.getApplication().getViewHandler()
+                .getBookmarkableURL(context, getToViewId(context), evaluateExpressions(context, getParameters()), null, isIncludeViewParams())
         );
     }
 

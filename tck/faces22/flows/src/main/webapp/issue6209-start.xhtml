@@ -1,0 +1,50 @@
+<!--
+
+    Copyright (c) 2026 Contributors to the Eclipse Foundation.
+
+    This program and the accompanying materials are made available under the
+    terms of the Eclipse Public License v. 2.0, which is available at
+    http://www.eclipse.org/legal/epl-2.0.
+
+    This Source Code may also be made available under the following Secondary
+    Licenses when the conditions for such availability set forth in the
+    Eclipse Public License v. 2.0 are satisfied: GNU General Public License,
+    version 2 with the GNU Classpath Exception, which is available at
+    https://www.gnu.org/software/classpath/license.html.
+
+    SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+
+-->
+<!DOCTYPE html>
+<html lang="en"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+>
+    <h:head>
+        <title>start</title>
+    </h:head>
+    <h:body>
+        <h:link id="outcomeLink" outcome="issue6209-target?q=Laurel+%26+Hardy" value="outcome"/>
+        <h:button id="outcomeButton" outcome="issue6209-target?q=Laurel+%26+Hardy" value="outcome"/>
+        <h:link id="whitespaceLink" outcome="issue6209-target?q=+x+" value="whitespace"/>
+        <h:button id="whitespaceButton" outcome="issue6209-target?q=+x+" value="whitespace"/>
+        <h:link id="plusLink" outcome="issue6209Plus" value="issue6209Plus"/>
+        <h:button id="plusButton" outcome="issue6209Plus" value="issue6209Plus"/>
+        <h:link id="percentLink" outcome="issue6209Percent" value="issue6209Percent"/>
+        <h:button id="percentButton" outcome="issue6209Percent" value="issue6209Percent"/>
+        <h:link id="expressionLink" outcome="issue6209Expression" value="issue6209Expression"/>
+        <h:button id="expressionButton" outcome="issue6209Expression" value="issue6209Expression"/>
+        <h:outputLink id="outcomeBookmarkableLink" value="#{issue6209Bean.getBookmarkableURL('issue6209-target?q=Laurel+%26+Hardy')}">outcome</h:outputLink>
+        <h:outputLink id="whitespaceBookmarkableLink" value="#{issue6209Bean.getBookmarkableURL('issue6209-target?q=+x+')}">whitespace</h:outputLink>
+        <h:outputLink id="plusBookmarkableLink" value="#{issue6209Bean.getBookmarkableURL('issue6209Plus')}">plus</h:outputLink>
+        <h:outputLink id="percentBookmarkableLink" value="#{issue6209Bean.getBookmarkableURL('issue6209Percent')}">percent</h:outputLink>
+        <h:outputLink id="expressionBookmarkableLink" value="#{issue6209Bean.getBookmarkableURL('issue6209Expression')}">expression</h:outputLink>
+        <h:form id="form">
+            <h:commandButton id="outcomeRedirect" action="issue6209-target?q=Laurel+%26+Hardy&amp;faces-redirect=true" value="outcome"/>
+            <h:commandButton id="whitespaceRedirect" action="issue6209-target?q=+x+&amp;faces-redirect=true" value="whitespace"/>
+            <h:commandButton id="plusRedirect" action="issue6209Plus" value="issue6209Plus"/>
+            <h:commandButton id="percentRedirect" action="issue6209Percent" value="issue6209Percent"/>
+            <h:commandButton id="expressionRedirect" action="issue6209Expression" value="issue6209Expression"/>
+        </h:form>
+    </h:body>
+</html>

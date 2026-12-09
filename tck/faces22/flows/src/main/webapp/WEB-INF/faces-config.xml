@@ -33,4 +33,47 @@
         </navigation-case>
     </navigation-rule>
 
+    <navigation-rule>
+        <navigation-case>
+            <from-outcome>issue6209Plus</from-outcome>
+            <to-view-id>/issue6209-target.xhtml</to-view-id>
+            <redirect>
+                <redirect-param>
+                    <name>q</name>
+                    <value>C++ &amp; D</value>
+                </redirect-param>
+            </redirect>
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>issue6209Percent</from-outcome>
+            <to-view-id>/issue6209-target.xhtml</to-view-id>
+            <redirect>
+                <redirect-param>
+                    <name>q</name>
+                    <value>50%</value>
+                </redirect-param>
+            </redirect>
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>issue6209Expression</from-outcome>
+            <to-view-id>/issue6209-target.xhtml</to-view-id>
+            <redirect>
+                <redirect-param>
+                    <name>q</name>
+                    <value>#{issue6209Bean.value}</value>
+                </redirect-param>
+            </redirect>
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>issue6211Leave</from-outcome>
+            <to-view-id>/issue6211-target.xhtml</to-view-id>
+            <redirect>
+                <redirect-param>
+                    <name>x</name>
+                    <value>1</value>
+                </redirect-param>
+            </redirect>
+        </navigation-case>
+    </navigation-rule>
+
 </faces-config>
