@@ -29,14 +29,14 @@
     </flow-definition>
 
     <flow-definition id="flow1">
+        <flow-return id="returnFromFlow2">
+            <from-outcome>/index</from-outcome>
+        </flow-return>
         <flow-call id="call_flow2">
             <flow-reference>
                 <flow-id>flow2</flow-id>
             </flow-reference>
         </flow-call>
-        <flow-return id="returnFromFlow2">
-            <from-outcome>/index</from-outcome>
-        </flow-return>
     </flow-definition>
 
 </faces-config>

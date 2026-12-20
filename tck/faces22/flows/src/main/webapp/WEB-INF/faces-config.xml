@@ -28,12 +28,12 @@
         <navigation-case>
             <from-outcome>enterFlow</from-outcome>
             <to-view-id>flow-for-issue-3134</to-view-id>
-            <to-flow-document-id />
             <redirect />
         </navigation-case>
     </navigation-rule>
 
     <navigation-rule>
+        <from-view-id>*</from-view-id>
         <navigation-case>
             <from-outcome>issue6209Plus</from-outcome>
             <to-view-id>/issue6209-target.xhtml</to-view-id>

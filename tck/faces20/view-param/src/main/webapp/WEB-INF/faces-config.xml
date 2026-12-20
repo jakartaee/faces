@@ -27,10 +27,10 @@
             <from-outcome>explicit</from-outcome>
             <to-view-id>/issue2251.xhtml</to-view-id>
             <redirect include-view-params="true">
-                <view-param>
+                <redirect-param>
                     <name>elViewParam</name>
                     <value>#{3 + 3}</value>
-                </view-param>
+                </redirect-param>
             </redirect>
         </navigation-case>
     </navigation-rule>

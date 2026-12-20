@@ -26,7 +26,7 @@ import ee.jakarta.tck.faces.util.selenium.BaseITNG;
 import ee.jakarta.tck.faces.util.selenium.WebPage;
 
 /**
- * Two JARs each define a flow with the same flow id "bounded-task-flow", each under its own defining document id ("flow01" respectively "flow02"). A flow is
+ * Two JARs each define a flow with the same flow id "boundedTaskFlow", each under its own defining document id ("flow01" respectively "flow02"). A flow is
  * identified by the pair of both, so the runtime must enter the flow of the defining document named by the navigation case's to-flow-document-id, and keep the
  * flow scopes of the two apart.
  */

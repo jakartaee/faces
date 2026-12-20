@@ -40,10 +40,10 @@
             <from-action>#{color.result}</from-action>
             <to-view-id>/blue.xhtml</to-view-id>
             <redirect include-view-params="true">
-                <view-param>
+                <redirect-param>
                     <name>id</name>
                     <value>/red.xhtml</value>
-                </view-param>
+                </redirect-param>
             </redirect>
         </navigation-case>
     </navigation-rule>
