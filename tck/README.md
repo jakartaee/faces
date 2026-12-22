@@ -27,7 +27,16 @@ This is a relatively new effort (started in Mojarra 4.0). Not all functionality 
 
 ## Running the tests
 
-A default run of the tests can be started using:
+The tests compile against the Faces API of the same checkout, whose version is set in the `faces.version` property.
+Build and install the API first, from the root of this repository:
+
+```bash
+mvn clean install -f api/pom.xml
+```
+
+To use a released API instead, skip this step and pass its version to the commands below, e.g. `-Dfaces.version=4.1.2`.
+
+A default run of the tests can then be started from this `tck` folder using:
 
 ```bash
 mvn clean install
