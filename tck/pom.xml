@@ -603,7 +603,7 @@
                                     <header>${basedir}/../build/license-header.txt</header>
                                     <excludes>
                                         <exclude>**/*.txt</exclude>
-                                        <exclude>Jenkinsfile</exclude> <!-- release infrastructure, like the workflows -->
+                                        <exclude>Jenkinsfile*</exclude> <!-- release infrastructure, like the workflows -->
                                         <exclude>docs/assertions/**</exclude> <!-- generated assertion documents -->
 
                                         <!-- Generated or binary fixtures, compared byte for byte by the test that reads them. -->

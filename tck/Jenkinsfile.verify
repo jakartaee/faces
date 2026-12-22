@@ -1,0 +1,253 @@
+#!/usr/bin/env groovy
+//
+// Jakarta Faces TCK verification pipeline.
+//
+// Runs the TCK on GlassFish for a branch or pull request of jakartaee/faces or eclipse-ee4j/mojarra.
+// Publishes nothing. See Jenkinsfile for the release pipeline.
+//
+// Stages: Prepare -> API -> Mojarra -> TCK.
+//
+//   faces   : TCK and API of the branch or pull request, against the newest Mojarra of the line.
+//   mojarra : Mojarra built from the branch or pull request, against the TCK and API of the faces
+//             branch of the line.
+//
+// The line of a pull request follows from the version in its poms, so it is also known when its base
+// is the branch of another pull request.
+//
+// The newest Mojarra is looked up across Maven Central and the Central snapshots repository, in
+// Maven order: a release outranks its own snapshot, and a snapshot outranks its own milestones.
+//
+// The tests compile against the API version the TCK pins. When that is a -SNAPSHOT, it is the API
+// of the same checkout, and the API stage installs it from there.
+//
+// A pull request holds unmerged code of any contributor, so the pod must carry no credentials:
+// no Maven settings, no SSH agent, no withCredentials.
+//
+
+// JDK install root layout on the faces Jiro: /opt/tools/java/<distro>/jdk-<N>/latest.
+def JDK_DISTRO = 'temurin'
+
+// ---- Per-release-line configuration ---------------------------------------
+// Key = MAJOR.MINOR family of the version in the poms; also a choice of the TARGET parameter.
+//   branch   : branch of the line, in jakartaee/faces and eclipse-ee4j/mojarra alike.
+//   jdk      : JDK used to build, and to run the TCK and GlassFish.
+//   mojarra  : repository path of the Mojarra artifact.
+//   selenium : whether the Selenium based tests of the line run.
+//   threads  : Maven -T value; above 1 only where the TCK ships the GlassFish pool.
+//   oldTck   : whether the line has the JavaTest based old-tck modules.
+def LINE_CONFIG = [
+    '4.0': [ branch: '4.0',  jdk: '17', mojarra: 'org/glassfish/jakarta.faces',   selenium: false, threads: 1, oldTck: true  ],
+    '4.1': [ branch: 'main', jdk: '21', mojarra: 'org/glassfish/jakarta.faces',   selenium: true,  threads: 1, oldTck: true  ],
+    '5.0': [ branch: '5.0',  jdk: '21', mojarra: 'org/glassfish/mojarra/mojarra', selenium: true,  threads: 2, oldTck: false ],
+]
+
+pipeline {
+    // Chrome's system libraries come with the image; Selenium Manager downloads the Chrome version
+    // the TCK pins.
+    agent {
+        kubernetes {
+            defaultContainer 'jnlp-with-chrome'
+            yaml """
+apiVersion: v1
+kind: Pod
+spec:
+  containers:
+    - name: jnlp-with-chrome
+      image: 'eclipsecbijenkins/basic-ubuntu-chrome:latest'
+      tty: true
+      # Reaps orphaned processes, so that they do not exhaust the pids cgroup of the pod.
+      command:
+        - /bin/bash
+        - -c
+        - 'while :; do wait -n 2>/dev/null || sleep 5; done'
+      env:
+        - name: HOME
+          value: /home/jenkins
+        - name: JAVA_TOOL_OPTIONS
+          value: ""
+      # The Eclipse Jiro namespace quota.
+      resources:
+        limits:
+          memory: 8Gi
+          cpu: '2'
+        requests:
+          memory: 8Gi
+          cpu: '2'
+      volumeMounts:
+        - name: jenkins-home
+          mountPath: /home/jenkins
+          readOnly: false
+        - name: tools
+          mountPath: /opt/tools
+          readOnly: true
+  volumes:
+    - name: jenkins-home
+      emptyDir: {}
+    - name: tools
+      persistentVolumeClaim:
+        claimName: tools-claim-jiro-faces
+"""
+        }
+    }
+
+    parameters {
+        choice(name: 'REPO', choices: ['faces', 'mojarra'], description: 'faces: run the TCK of jakartaee/faces against the newest published Mojarra. mojarra: build eclipse-ee4j/mojarra and run the matching TCK against it.')
+        choice(name: 'TARGET', choices: ['4.0', '4.1', '5.0', 'PR'], description: 'What to test of that repository: the branch of a release line, or a pull request.')
+        string(name: 'PR_NUMBER', defaultValue: '', description: 'Required when TARGET is PR, and must be blank otherwise. Number of the pull request, e.g. 2280.')
+        string(name: 'GF_VERSION', defaultValue: '', description: 'Leave blank for the GlassFish version the TCK pins.')
+        booleanParam(name: 'SKIP_OLD_TCK', defaultValue: true, description: 'Skip the JavaTest based old-tck modules, which take over 2 hours. Has no effect on 5.0+, which does not have them.')
+    }
+
+    options {
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        timestamps()
+    }
+
+    environment {
+        TOOLS_PREFIX   = '/opt/tools'
+        MVN_HOME       = "${TOOLS_PREFIX}/apache-maven/latest"
+        MVN_EXTRA      = '--batch-mode --no-transfer-progress'
+        HELP_PLUGIN    = 'org.apache.maven.plugins:maven-help-plugin:3.5.1'
+        FACES_URL      = 'https://github.com/jakartaee/faces.git'
+        MOJARRA_URL    = 'https://github.com/eclipse-ee4j/mojarra.git'
+        RELEASES_URL   = 'https://repo1.maven.org/maven2'
+        SNAPSHOTS_URL  = 'https://central.sonatype.com/repository/maven-snapshots'
+    }
+
+    stages {
+
+        stage('Prepare') {
+            steps {
+                cleanWs()
+                script {
+                    def isPr = params.TARGET == 'PR'
+                    def number = params.PR_NUMBER.trim()
+                    if (isPr) requireMatch('PR_NUMBER', number, /\d+/)
+                    else if (number) error "PR_NUMBER '${number}' requires TARGET PR, but TARGET is ${params.TARGET}."
+                    def buildMojarra = params.REPO == 'mojarra'
+                    useJdk(LINE_CONFIG['5.0'].jdk, JDK_DISTRO)
+
+                    checkoutRef(params.REPO, buildMojarra ? env.MOJARRA_URL : env.FACES_URL,
+                        isPr ? "refs/pull/${number}/head" : "refs/heads/${LINE_CONFIG[params.TARGET].branch}")
+                    def version = pomValue(buildMojarra ? 'mojarra' : 'faces/tck', 'project.version')
+                    def line = version.tokenize('.').take(2).join('.')
+                    def cfg = LINE_CONFIG[line]
+                    if (cfg == null) error "No LINE_CONFIG entry for version ${version} of ${params.REPO}."
+                    useJdk(cfg.jdk, JDK_DISTRO)
+
+                    if (buildMojarra) checkoutRef('faces', env.FACES_URL, "refs/heads/${cfg.branch}")
+                    env.BUILD_MOJARRA   = buildMojarra.toString()
+                    env.MOJARRA_VERSION = buildMojarra ? version : newestVersion(cfg.mojarra, line)
+                    env.API_VERSION     = pomValue('faces/tck', 'faces.version')
+
+                    def gfVersion = params.GF_VERSION.trim()
+                    if (gfVersion) requireMatch('GF_VERSION', gfVersion, /\d[\w.-]*/)
+                    env.GF_FLAG      = gfVersion ? "-Dglassfish.version=${gfVersion}" : ''
+                    env.OLD_TCK_FLAG = cfg.oldTck && params.SKIP_OLD_TCK ? '-pl -:old-faces-tck-parent,-:old-tck-build,-:old-tck-run' : ''
+                    env.SELENIUM     = cfg.selenium.toString()
+                    env.THREADS      = cfg.threads.toString()
+
+                    def tested = isPr ? "PR ${number}" : cfg.branch
+                    def faces = "faces ${buildMojarra ? cfg.branch : tested} @ ${headSha('faces')}"
+                    def mojarra = "Mojarra ${env.MOJARRA_VERSION}" + (buildMojarra ? " from ${tested} @ ${headSha('mojarra')}" : '')
+                    currentBuild.description = "${faces} → ${mojarra}, API ${env.API_VERSION}, " +
+                        "GF ${gfVersion ?: 'as pinned'}, JDK${cfg.jdk}${env.OLD_TCK_FLAG ? ', no old TCK' : ''}"
+                    echo currentBuild.description
+                }
+            }
+        }
+
+        stage('API') {
+            when { expression { return env.API_VERSION.endsWith('-SNAPSHOT') } }
+            steps {
+                sh '''#!/bin/bash -ex
+                    mvn ${MVN_EXTRA} -f faces/api/pom.xml -DskipTests -Dmaven.javadoc.skip=true clean install
+                '''
+            }
+        }
+
+        stage('Mojarra') {
+            when { expression { return env.BUILD_MOJARRA == 'true' } }
+            steps {
+                // From 5.0 on, Mojarra has jakartaee/faces as a submodule, which its poms refer to.
+                sh '''#!/bin/bash -ex
+                    if [ -d mojarra/faces ]; then
+                        rmdir mojarra/faces
+                        ln -s ../faces mojarra/faces
+                    fi
+                    mvn ${MVN_EXTRA} -nsu -Psnapshots -f mojarra/pom.xml -DskipTests -Dmaven.javadoc.skip=true -pl impl -am clean install
+                '''
+            }
+        }
+
+        stage('TCK') {
+            steps {
+                // -Psnapshots comes from the org.eclipse.ee4j:project parent and adds the Central
+                // snapshots repository. -nsu keeps what the API and Mojarra stages installed, also when
+                // a newer snapshot of it is published.
+                sh '''#!/bin/bash -ex
+                    set -o pipefail
+                    cd faces/tck
+                    env -u JAVA_TOOL_OPTIONS mvn ${MVN_EXTRA} -nsu -fae -T "${THREADS}" -Psnapshots clean install \\
+                        ${OLD_TCK_FLAG} ${GF_FLAG} \\
+                        -Dtest.selenium="${SELENIUM}" \\
+                        -Dgf.pool.size="${THREADS}" \\
+                        -Dmojarra.version="${MOJARRA_VERSION}" \\
+                        | tee "${WORKSPACE}/run.log"
+                '''
+            }
+            post {
+                always {
+                    junit testResults: 'faces/tck/**/target/failsafe-reports/TEST-*.xml', allowEmptyResults: true
+                    archiveArtifacts artifacts: 'run.log', allowEmptyArchive: true
+                }
+            }
+        }
+    }
+}
+
+def useJdk(String version, String distro) {
+    env.JAVA_HOME = "${env.TOOLS_PREFIX}/java/${distro}/jdk-${version}/latest"
+    env.PATH      = "${env.MVN_HOME}/bin:${env.JAVA_HOME}/bin:${env.PATH}"
+}
+
+def checkoutRef(String directory, String url, String ref) {
+    sh """#!/bin/bash -ex
+        git init -q ${directory}
+        cd ${directory}
+        git fetch -q --depth 1 ${url} ${ref}
+        git checkout -q --detach FETCH_HEAD
+    """
+}
+
+def headSha(String directory) {
+    return sh(script: "git -C ${directory} rev-parse --short HEAD", returnStdout: true).trim()
+}
+
+// Value of the given Maven expression in the pom of the given directory.
+def pomValue(String directory, String expression) {
+    dir(directory) {
+        sh "mvn ${env.MVN_EXTRA} -N ${env.HELP_PLUGIN}:evaluate -Dexpression=${expression} -q -Doutput=v.txt"
+        return readFile('v.txt').trim()
+    }
+}
+
+// Newest version of the artifact at repository path <path> within release line <line>, across
+// Maven Central and the Central snapshots repository. The metadata of the latter is not in version
+// order, and mixes the release lines.
+def newestVersion(String path, String line) {
+    def version = sh(returnStdout: true, script: """#!/bin/bash -e
+        set -o pipefail
+        for repo in "\${RELEASES_URL}" "\${SNAPSHOTS_URL}"; do
+            curl -fsSL --retry 3 "\${repo}/${path}/maven-metadata.xml"
+        done | sed -n 's|.*<version>\\(${line}[.][^<]*\\)</version>.*|\\1|p' \\
+             | sed -E 's/^[0-9.]+\$/&-zz/' | sort -V | tail -1 | sed 's/-zz\$//'
+    """).trim()
+    if (!version) error "No ${line} version of ${path} found."
+    return version
+}
+
+def requireMatch(String paramName, String value, String regex) {
+    if (!(value ==~ regex)) error "${paramName} '${value}' does not match ${regex}."
+}
