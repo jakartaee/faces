@@ -95,7 +95,7 @@ spec:
         choice(name: 'TARGET', choices: ['4.0', '4.1', '5.0', 'PR'], description: 'What to test of that repository: the branch of a release line, or a pull request.')
         string(name: 'PR_NUMBER', defaultValue: '', description: 'Required when TARGET is PR, and must be blank otherwise. Number of the pull request, e.g. 2280.')
         string(name: 'GF_VERSION', defaultValue: '', description: 'Leave blank for the GlassFish version the TCK pins.')
-        booleanParam(name: 'SKIP_OLD_TCK', defaultValue: true, description: 'Skip the JavaTest based old-tck modules, which take over 2 hours. Has no effect on 5.0+, which does not have them.')
+        booleanParam(name: 'SKIP_OLD_TCK', defaultValue: false, description: 'Skip the JavaTest based old-tck modules, which take over 2 hours. Has no effect on 5.0+, which does not have them.')
     }
 
     options {
