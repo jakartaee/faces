@@ -86,7 +86,7 @@ public class Spec1260IT extends BaseITNG {
 
         String path = page.getCurrentUrl().split("\\?")[0];
 
-        assertTrue(path.endsWith("/bar.jsf") || path.endsWith("/faces/bar"));
+        assertTrue(path.endsWith("/bar.jsf") || path.endsWith("/faces/bar.xhtml"));
     }
 
     /**
@@ -107,9 +107,9 @@ public class Spec1260IT extends BaseITNG {
         getWebDriver().findElement(By.id("form:commandButton")).click();
         page.waitForCondition(webDriver -> getWebDriver().getPageTextReduced().contains("foo method invoked"));
 
-        // Check we're indeed on bar.jsf or faces/bar
+        // Check we're indeed on bar.jsf or faces/bar.xhtml
         String path = page.getCurrentUrl().split("\\?")[0];
-        assertTrue(path.endsWith("/bar.jsf") || path.endsWith("/faces/bar"));
+        assertTrue(path.endsWith("/bar.jsf") || path.endsWith("/faces/bar.xhtml"));
     }
 
     /**
@@ -125,7 +125,7 @@ public class Spec1260IT extends BaseITNG {
 
         page.waitForCondition(webDriver -> {
             String content = getWebDriver().getPageSource();
-            return content.contains("jakarta.faces.resource/faces.js.jsf") || content.contains("jakarta.faces.resource/faces/faces.js");
+            return content.contains("jakarta.faces.resource/faces.js.jsf") || content.contains("/faces/jakarta.faces.resource/faces.js");
         });
 
         // Runtime must have found out the mappings of the FacesServlet and used one of the prefix or suffix
