@@ -31,6 +31,4 @@
             <supported-locale>fr</supported-locale>
         </locale-config>
     </application>
-    <navigation-rule>
-    </navigation-rule>
 </faces-config>

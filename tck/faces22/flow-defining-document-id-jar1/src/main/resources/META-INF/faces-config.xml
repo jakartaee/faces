@@ -25,14 +25,14 @@
     <!-- The document name is the defining document id of every flow declared below. -->
     <name>flow01</name>
 
-    <flow-definition id="bounded-task-flow">
+    <flow-definition id="boundedTaskFlow">
         <flow-return id="taskFlowReturn1">
             <from-outcome>#{issue2584Bean01.returnValue}</from-outcome>
         </flow-return>
         <flow-call id="call-flow-02">
             <flow-reference>
                 <flow-document-id>flow02</flow-document-id>
-                <flow-id>bounded-task-flow</flow-id>
+                <flow-id>boundedTaskFlow</flow-id>
             </flow-reference>
         </flow-call>
     </flow-definition>

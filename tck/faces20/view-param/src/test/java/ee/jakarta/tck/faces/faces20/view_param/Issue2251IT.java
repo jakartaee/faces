@@ -41,7 +41,7 @@ class Issue2251IT extends BaseITNG {
     }
 
     /**
-     * An EL expression typed into an f:viewParam-bound input must not be re-evaluated, while the server-configured EL view-param in the navigation rule is
+     * An EL expression typed into an f:viewParam-bound input must not be re-evaluated, while the server-configured EL redirect-param in the navigation rule is
      * evaluated normally.
      *
      * @see jakarta.faces.component.UIViewParameter
@@ -53,7 +53,7 @@ class Issue2251IT extends BaseITNG {
         page.findElement(By.id("form:input")).sendKeys("#{12+1}");
         page.guardHttp(page.findElement(By.id("form:explicitNavigationButton"))::click);
         assertEquals("#{12+1}", page.findElement(By.id("form:value")).getText(), "input value must not be evaluated as EL");
-        assertEquals("6", page.findElement(By.id("form:elViewParam")).getText(), "faces-config view-param EL must be evaluated");
+        assertEquals("6", page.findElement(By.id("form:elViewParam")).getText(), "faces-config redirect-param EL must be evaluated");
     }
 
 }

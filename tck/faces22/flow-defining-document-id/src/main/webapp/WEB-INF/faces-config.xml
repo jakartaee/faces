@@ -23,21 +23,21 @@
     version="4.1">
 
     <!--
-        Both JARs define a flow with the very same id "bounded-task-flow", so the flow id alone
+        Both JARs define a flow with the very same id "boundedTaskFlow", so the flow id alone
         cannot identify the target. The to-flow-document-id picks the defining document.
     -->
     <navigation-rule>
         <from-view-id>/issue2584.xhtml</from-view-id>
         <navigation-case>
             <from-action>#{issue2584Bean.flow01}</from-action>
-            <from-outcome>bounded-task-flow</from-outcome>
-            <to-view-id>bounded-task-flow</to-view-id>
+            <from-outcome>boundedTaskFlow</from-outcome>
+            <to-view-id>boundedTaskFlow</to-view-id>
             <to-flow-document-id>flow01</to-flow-document-id>
         </navigation-case>
         <navigation-case>
             <from-action>#{issue2584Bean.flow02}</from-action>
-            <from-outcome>bounded-task-flow</from-outcome>
-            <to-view-id>bounded-task-flow</to-view-id>
+            <from-outcome>boundedTaskFlow</from-outcome>
+            <to-view-id>boundedTaskFlow</to-view-id>
             <to-flow-document-id>flow02</to-flow-document-id>
         </navigation-case>
     </navigation-rule>

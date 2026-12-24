@@ -22,10 +22,10 @@ import jakarta.faces.flow.FlowScoped;
 import jakarta.inject.Named;
 
 /**
- * Scoped to the "bounded-task-flow" of defining document "flow01", which is a different flow than the identically named one of defining document "flow02".
+ * Scoped to the "boundedTaskFlow" of defining document "flow01", which is a different flow than the identically named one of defining document "flow02".
  */
 @Named
-@FlowScoped(value = "bounded-task-flow", definingDocumentId = "flow01")
+@FlowScoped(value = "boundedTaskFlow", definingDocumentId = "flow01")
 public class Issue2584Bean01 implements Serializable {
 
     private static final long serialVersionUID = 1L;

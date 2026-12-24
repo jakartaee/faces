@@ -27,7 +27,7 @@ import jakarta.inject.Named;
 @RequestScoped
 public class Issue2584Bean {
 
-    private static final String FLOW_ID = "bounded-task-flow";
+    private static final String FLOW_ID = "boundedTaskFlow";
 
     public String flow01() {
         return FLOW_ID;

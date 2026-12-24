@@ -23,6 +23,7 @@
     version="4.1">
 
     <navigation-rule>
+        <from-view-id>*</from-view-id>
         <navigation-case>
             <from-outcome>POSTback</from-outcome>
             <to-view-id>/issue2893.xhtml</to-view-id>
