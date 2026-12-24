@@ -83,7 +83,7 @@ class Spec1260IT extends BaseITNG {
 
         String path = page.getCurrentUrl().split("\\?")[0];
 
-        assertTrue(path.endsWith("/bar.jsf") || path.endsWith("/faces/bar"));
+        assertTrue(path.endsWith("/bar.jsf") || path.endsWith("/faces/bar.xhtml"));
     }
 
     /**
@@ -103,9 +103,9 @@ class Spec1260IT extends BaseITNG {
         page.guardHttp(page.findElement(By.id("form:commandButton"))::click);
         assertTrue(page.containsText("foo method invoked"));
 
-        // Check we're indeed on bar.jsf or faces/bar
+        // Check we're indeed on bar.jsf or faces/bar.xhtml
         String path = page.getCurrentUrl().split("\\?")[0];
-        assertTrue(path.endsWith("/bar.jsf") || path.endsWith("/faces/bar"));
+        assertTrue(path.endsWith("/bar.jsf") || path.endsWith("/faces/bar.xhtml"));
     }
 
     /**
@@ -123,7 +123,7 @@ class Spec1260IT extends BaseITNG {
         // mappings to render the reference to "faces.js", which is not exactly mapped.
         assertTrue(
             page.containsSource("jakarta.faces.resource/faces.js.jsf")
-                || page.containsSource("jakarta.faces.resource/faces/faces.js")
+                || page.containsSource("/faces/jakarta.faces.resource/faces.js")
         );
     }
 

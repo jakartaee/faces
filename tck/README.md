@@ -65,7 +65,14 @@ project Maven runs in, next to the staged dist in `target/dist/`.
 
 ## Running the tests
 
-Full suite, sequentially:
+The tests compile against the Faces API of the same checkout, whose version is set in the `faces.version` property.
+Build and install the API first, from the root of this repository:
+
+```bash
+mvn clean install -f api/pom.xml
+```
+
+Then run the commands below from this `tck` folder. Full suite, sequentially:
 
 ```bash
 mvn clean verify

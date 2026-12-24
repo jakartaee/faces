@@ -45,6 +45,7 @@
         <servlet-name>facesServlet</servlet-name>
         <url-pattern>/spec1260</url-pattern>
         <url-pattern>*.jsf</url-pattern>
+        <url-pattern>/faces/*</url-pattern>
     </servlet-mapping>
 
     <!-- Prevent ;jsessionid= being added to URLs so the IT can assert exact paths. -->
