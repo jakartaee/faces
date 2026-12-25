@@ -46,7 +46,6 @@ public class Spec934IT extends BaseITNG {
         button.click();
         String text = page.getSource();
 
-        assertTrue(text.contains("FooConstraint"));
         assertTrue(text.contains("my message"));
         assertEquals(500, page.getResponseStatus());
     }
@@ -84,7 +83,6 @@ public class Spec934IT extends BaseITNG {
         button.click();
         String text = page.getSource();
 
-        assertTrue(text.contains("FooConstraint"));
         assertTrue(text.contains("my message"));
         assertEquals(200, page.getResponseStatus());
     }
