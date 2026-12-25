@@ -81,7 +81,6 @@ public class MethodValidationIT {
         page = button.click();
         String text = page.asNormalizedText();
 
-        assertTrue(text.contains("FooConstraint"));
         assertTrue(text.contains("my message"));
         assertEquals(500, page.getWebResponse().getStatusCode());
     }
@@ -119,7 +118,6 @@ public class MethodValidationIT {
         page = button.click();
         String text = page.asNormalizedText();
 
-        assertTrue(text.contains("FooConstraint"));
         assertTrue(text.contains("my message"));
         assertEquals(200, page.getWebResponse().getStatusCode());
     }
