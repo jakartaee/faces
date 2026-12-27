@@ -609,6 +609,10 @@ map with the following exceptions:
 get(), put(), and containsKey() are required
 to be supported.
 
+The key “class” must be treated as the key “styleClass”, see
+<<FaceletsAndWebApplications.adoc#a5662,The class attribute of component
+tags>>.
+
 get(): if the result of calling get() on the
 component attributes map is null, and a default value was declared in
 the composite component metadata, the value will be a ValueExpression.
@@ -627,7 +631,8 @@ for the attribute, return true. Otherwise, return false.
 The Map implementation must also implement
 the interface
 
-jakarta.faces.el.CompositeComponentExpressionHolder.
+jakarta.faces.el.CompositeComponentExpressionHolder. Its getExpression()
+must treat the name “class” as the name “styleClass”.
 
 Otherwise, take no action.
 
@@ -645,7 +650,8 @@ results, the metadata takes precedence ONLY if it provides a narrower
 result than does the expression, i.e. expression type is assignable from
 metadata type. If the metadata result does take precedence, call
 ELContext.setPropertyResolved(true). Otherwise, return whichever result
-was available, or null.
+was available, or null. The name “class” must be treated as the name
+“styleClass”, as in _getValue_.
 
 | _setValue_ |Take
 no action.

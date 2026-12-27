@@ -1,0 +1,51 @@
+<!--
+
+    Copyright (c) 2026 Contributors to the Eclipse Foundation.
+
+    This program and the accompanying materials are made available under the
+    terms of the Eclipse Public License v. 2.0, which is available at
+    http://www.eclipse.org/legal/epl-2.0.
+
+    This Source Code may also be made available under the following Secondary
+    Licenses when the conditions for such availability set forth in the
+    Eclipse Public License v. 2.0 are satisfied: GNU General Public License,
+    version 2 with the GNU Classpath Exception, which is available at
+    https://www.gnu.org/software/classpath/license.html.
+
+    SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+
+-->
+
+<!DOCTYPE html>
+<html xmlns:h="jakarta.faces.html"
+      xmlns:my="jakarta.faces.composite/spec2309">
+    <h:head>
+        <title>spec2309Composite</title>
+    </h:head>
+    <h:body>
+        <my:styleClassDeclared id="styleClassDeclaredLiteral" class="foo"/>
+        <my:styleClassDeclared id="styleClassDeclaredExpression" class="#{'foo'}"/>
+        <my:styleClassDeclared id="styleClassDeclaredByStyleClass" styleClass="foo"/>
+        <my:styleClassDeclared id="styleClassDeclaredClassFirst" class="foo" styleClass="bar"/>
+        <my:styleClassDeclared id="styleClassDeclaredClassLast" styleClass="bar" class="foo"/>
+
+        <my:classDeclared id="classDeclaredLiteral" class="foo"/>
+        <my:classDeclared id="classDeclaredExpression" class="#{'foo'}"/>
+        <my:classDeclared id="classDeclaredByStyleClass" styleClass="foo"/>
+        <my:classDeclared id="classDeclaredClassFirst" class="foo" styleClass="bar"/>
+        <my:classDeclared id="classDeclaredClassLast" styleClass="bar" class="foo"/>
+
+        <my:nothingDeclared id="nothingDeclaredLiteral" class="foo"/>
+        <my:nothingDeclared id="nothingDeclaredExpression" class="#{'foo'}"/>
+        <my:nothingDeclared id="nothingDeclaredByStyleClass" styleClass="foo"/>
+        <my:nothingDeclared id="nothingDeclaredClassFirst" class="foo" styleClass="bar"/>
+        <my:nothingDeclared id="nothingDeclaredClassLast" styleClass="bar" class="foo"/>
+
+        <my:classDefault id="classDefault"/>
+        <my:classDefault id="classDefaultOverridden" class="foo"/>
+        <my:classDefaultFirst id="classDefaultFirst"/>
+        <my:classDefaultFirst id="classDefaultFirstOverridden" class="foo"/>
+        <my:classDefaultLast id="classDefaultLast"/>
+        <my:classDefaultLast id="classDefaultLastOverridden" class="foo"/>
+    </h:body>
+</html>

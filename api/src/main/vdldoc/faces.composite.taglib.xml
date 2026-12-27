@@ -445,7 +445,12 @@ href="../../../javadocs/jakarta/faces/application/ViewHandler.html#retargetMetho
 must be taken to handle the attribute.  In these cases, the
 <code>method-signature</code> attribute, if present, must be ignored as
 its value is derived as described in
-<code>retargetMethodExpressions()</code>.</div>]]>
+<code>retargetMethodExpressions()</code>.
+<p class="changed_added_5_0">The name <code>class</code> is an alias of
+<code>styleClass</code>. An attribute declared under either name can be
+specified as either <code>class</code> or <code>styleClass</code> on the
+<em>composite component tag</em>. If both names are declared, the declaration
+of <code>class</code> takes precedence.</p></div>]]>
 
             </description>
             <name>name</name>
