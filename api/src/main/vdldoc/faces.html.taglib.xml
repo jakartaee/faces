@@ -30,6 +30,10 @@
         <p>This tag library contains Jakarta Faces component tags for all
         UIComponent + HTML RenderKit Renderer combinations as defined in
         section 9.5 "Standard HTML RenderKit Tag Library" of the Jakarta Faces Specification Document.</p>
+
+        <p class="changed_added_5_0">The <code>class</code> attribute may be used as an alias of the <code>styleClass</code>
+        attribute on every tag which supports the latter. If both are specified on the same tag, the <code>class</code>
+        attribute takes precedence.</p>
     ]]></description>
     <namespace>jakarta.faces.html</namespace>
     <tag>

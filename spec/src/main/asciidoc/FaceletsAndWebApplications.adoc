@@ -868,6 +868,40 @@ of the schema for such files, see <<FacesMetadata.adoc#a7134,XML
 Schema Definition For Facelet Taglib>>.
 
 
+[[a5662]]
+==== The _class_ attribute of component tags
+
+The _class_ attribute of a component tag in a Facelet page is an alias of
+the _styleClass_ attribute. The runtime must apply the value of the _class_
+attribute to the component as the value of its _styleClass_ attribute. This
+applies to the tags of the
+<<FaceletsAndWebApplications.adoc#a6029,Standard HTML RenderKit Tag Library>>,
+to the component tags of any other Facelet tag library, and to _composite
+component tags_.
+
+A component does not need to have a property named _class_, nor does a tag
+library descriptor need to declare an attribute named _class_.
+
+If both the _class_ and _styleClass_ attributes are specified on the same
+component tag, the _class_ attribute must take precedence and the
+_styleClass_ attribute must be ignored, regardless of the order in which they
+are specified. If _application.getProjectStage()_ is _Development_, the
+runtime should log a warning in this case.
+
+A _composite component author_ can refer to the value as
+_++#{cc.attrs.styleClass}++_ as well as _++#{cc.attrs['class']}++_, see
+<<ExpressionLanguageFacility.adoc#a2908,Composite Component Attributes
+ELResolver>>. The expression _++#{cc.attrs.class}++_ is not portable, because
+_class_ is not a valid Java identifier.
+
+The alias also applies to the _name_ attribute of _<cc:attribute>_: declaring
+an attribute named _class_ is the same as declaring an attribute named
+_styleClass_. If both are declared in the same _<cc:interface>_, the
+declaration of _class_ must take precedence and the declaration of
+_styleClass_ must be ignored.
+
+This does not apply to pass through attributes.
+
 [[a5661]]
 ==== Requirements specific to composite components
 
