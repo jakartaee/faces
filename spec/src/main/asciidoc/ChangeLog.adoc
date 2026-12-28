@@ -194,6 +194,9 @@ Spec: clarify h:message(s) rendering when no messages
 
 This release contains the following backwards incompatible changes:
 
+* Issue ID {issue_tracker_url}2301[2301] +
+Change: a prefix mapped _FacesServlet_ responds with 404 to a request which repeats the prefix mapping, such as _/faces/faces/view.xhtml_, and _ViewHandler.deriveViewId()_ removes the prefix mapping only once
+
 * Issue ID {issue_tracker_url}2284[2284] +
 Change: render the pass through attributes of _h:selectManyCheckbox_ and _h:selectOneRadio_ on their outer table or list only, or in group mode of _h:selectOneRadio_ on its input together with those of the item, those of _f:selectItem_ and _f:selectItems_ on the input of each item, those of the component which produced a group of items on the group only, and those of _h:column_ on each of its cells. +
 Pass through attributes which belong on each input, such as `required`, move to _f:selectItem_ or _f:selectItems_. CSS or JavaScript selectors which match a pass through attribute of _h:selectManyCheckbox_ or _h:selectOneRadio_ on its inputs stop matching.

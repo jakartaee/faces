@@ -1637,9 +1637,8 @@ _null_.
 used for _FacesServlet_, normalize the _viewId_ according to the
 following algorithm, or its semantic equivalent, and return it.
 
-** Remove any number of occurrences of the
-prefix mapping from the viewId. For example, if the incoming value was
-_/faces/faces/faces/view.xhtml_ the result would be simply _view.xhtml_.
+** Remove the prefix mapping from the viewId. For example, if the
+incoming value was _/faces/view.xhtml_ the result would be _/view.xhtml_.
 
 * If suffix mapping (such as “*.faces”) is used
 for _FacesServlet_, the _viewId_ is set using following algorithm.
